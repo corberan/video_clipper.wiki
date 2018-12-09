@@ -7,11 +7,11 @@
 
 上面的命令会对视频以每 0.5 秒取一帧的速度来进行人脸检测与识别，并保存人脸图片和特征数据到 `D:\Downloads\videos\temp\201812081557` 下。由于该视频分辨率为 1080P ，我的显卡（GTX 950M 2GB）没有足够多的显存来完成 dlib 的 cnn face detection 操作，所以对画面做了缩放 0.6 倍的处理。如果你的显存足够大的话，你可以让视频保持原比例，甚至可以在源码的 [face_clustering.py#L87](https://github.com/AlfnXd/video_clipper/blob/master/face_clustering.py#L87) 处将第二个参数改为 1 以上的数字来放大图片，以检测出更小更远处的人脸。
 
-该视频（[https://www.vlive.tv/video/13536](https://www.vlive.tv/video/13536)）时长为 35:11，在 i5 7200U + GTX 950M 2GB + 8GB RAM 的配置下，执行上述命令共处理 4520 帧，花费时间 1:26:34，时间比为 1:2.5。一般可以将 step_duration 设为 1，时间比将降为 1: 1.2 左右，我这里为了得到更细致的识别结果来做演示所以改成了 0.5，增加了一倍的工作量。如果你设定的跳转间隙比较大，你需要修改源码 [face_clustering.py#L90](https://github.com/AlfnXd/video_clipper/blob/master/face_clustering.py#L90) 处的第三个参数，将 1 改大一些，比如 50 或者 100，这样会花费更多时间，但识别准确率会有所上升。
+该视频（[https://www.vlive.tv/video/13536](https://www.vlive.tv/video/13536)）时长为 35:11，在 i5 7200U + GTX 950M 2GB + 8GB RAM 的配置下，执行上述命令共处理 4520 帧，花费时间 1:26:34，时间比为 1:2.5。一般可以将 step_duration 设为 1，时间比将降为 1: 1.2 左右，我这里为了得到更细致的识别结果来做演示所以改成了 0.5，增加了一倍的工作量。如果你设定的跳转间隙（step_duration）比较大，你需要修改源码 [face_clustering.py#L90](https://github.com/AlfnXd/video_clipper/blob/master/face_clustering.py#L90) 处的第三个参数，将 1 改大一些，比如 50 或者 100，这样会计算更多次数，但识别准确率将有所上升。
 
-如果你使用参数 --model=mtcnn --step_duration=1，处理时间将大幅缩短，经测试共处理 2175 帧，耗时 14:38。mtcnn 检测的准确率相比 dlib 的 cnn face detection 会低一些，比如会将类似人脸的图案检测为人脸（需要调整参数），对角度较大的侧脸或者占满屏幕的特写脸也无法识别。
+如果你使用参数 `--model=mtcnn --step_duration=1` ，那么处理时间将大幅缩短。使用同一个视频做测试，处理 2175 帧，仅耗时 14:38。mtcnn 检测的准确率相比 dlib 的 cnn face detection 会低一些，比如会将类似人脸的图案检测为人脸（需要调整参数），对角度较大的侧脸或者占满屏幕的特写脸也无法识别。
 
-源码 [face_clustering.py#L98](https://github.com/AlfnXd/video_clipper/blob/master/face_clustering.py#L98) 处的参数 0.45 是聚类的阈值，越小则越严格，严格就意味着可能只是光照、角度或者表情有一定的变化，同一人的脸就会被分到不同类别中去；而越大则越宽松，宽松容易导致长的相似的不同人的脸被分到同一类的情况。建议设置得小一点，得出结果之后把不同分类的名称设为同一人即可，这比在一堆图片中分离不同人脸的工作量要小很多。
+源码 [face_clustering.py#L98](https://github.com/AlfnXd/video_clipper/blob/master/face_clustering.py#L98) 处的参数 0.45 是聚类的门限值，越小则越严格，严格就意味着可能只是光照、角度或者表情有一定的变化，同一人的脸就会被分到不同类别中去；而越大则越宽松，宽松容易导致长的相似的不同人的脸被分到同一类的情况。建议设置得小一点，得出结果之后把不同分类的名称设为同一人即可，这比在一堆图片中分离不同人脸的工作量要小很多。
 
 运行 `python .\face_clustering.py --help` 了解其他参数的用法，比如设定处理的起始时间和结束时间，选择不同的人脸检测方法等。
 
@@ -46,7 +46,7 @@ D:\Downloads\videos\temp\201812081557
 如果只需要列出某个人物的具体出场时段来做视频 cut ，那么按这么三步操作即可：
 
 1. 将包含这个人的文件夹重命名，在后面加上 `-人名` ，如 `0-张三` `3-张三` ，不需要合并它们。
-1. 将文件夹中不是这个人的人脸图片删除（一般情况下基本没有或者只有几张）。
+1. 将文件夹中不是这个人的人脸图片删除。
 1. 执行 `python video_clipping.py 参数` 输出时段信息。
 
 因为我需要做实时人脸识别演示，所以还是对每个文件夹都做了标注并整理了一些图片。标注和整理时，尽量保留每一个不同的分类，删除模糊脸和半截脸，把被视作同一分类的不同人脸新建分类分别存放。
