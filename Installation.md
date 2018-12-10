@@ -65,11 +65,6 @@ if platform.system() == "Windows":
 
 以使用 64 位的编译器。
 
-#### PyAV
-
-`conda install av -c conda-forge -n ENV`
-
-
 #### OpenCV
 
 `conda install -c conda-forge opencv -n ENV`
