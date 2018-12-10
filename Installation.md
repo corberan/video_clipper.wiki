@@ -74,10 +74,9 @@ if platform.system() == "Windows":
 
 `conda install -c conda-forge opencv -n ENV`
 
-#### pims
+#### imageio
 
-下载源码 `git clone https://github.com/soft-matter/pims`，使用 `python setup.py install` 来安装。现在的 release 版本 v0.4.1 和 PyAV 6.1.0 版本有兼容性问题。
-
+`conda install -c conda-forge imageio`
 
 ***
 
